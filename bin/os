@@ -100,8 +100,23 @@ runPkg(){
 					set -- "$@" '--installed'
 				fi
 			;;
+			'dnf'|'yum')
+				if [ -z "$*" ]; then
+					set -- "$@" 'installed'
+				fi
+			;;
+			'pacman')
+				if [ -z "$*" ]; then
+					set -- "$@" '-Q'
+				fi
+			;;
 			'pkg')
 				sub='list-installed'
+			;;
+			'zypper')
+				if [ -z "$*" ]; then
+					set -- "$@" 'se -i'
+				fi
 			;;
 		esac
 	fi
