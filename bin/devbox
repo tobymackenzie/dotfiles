@@ -1,0 +1,37 @@
+#!/bin/sh
+if hash 'podman' 2> /dev/null; then
+	imagecmd='podman'
+elif hash 'docker' 2> /dev/null; then
+	imagecmd='docker'
+else
+	>&2 echo 'No image command found'
+	exit 1
+fi
+if hash 'distrobox' 2> /dev/null; then
+	boxcmd='distrobox'
+elif hash 'toolbox' 2> /dev/null; then
+	boxcmd='toolbox'
+else
+	>&2 echo 'No box command found'
+	exit 1
+fi
+
+if ! $imagecmd image exists localhost/dev; then
+	echo "building image"
+	$imagecmd build -f "$TJMDOT/containers/dev.Containerfile" --squash --tag localhost/dev "$TJMDOT/containers"
+fi
+if ! ( $boxcmd ls | grep '| dev' > /dev/null ); then
+	echo "creating image"
+	$boxcmd create --image dev dev
+fi
+if [ "$#" -eq 0 ]; then
+	set -- "$@" 'enter'
+fi
+if [ "$#" -eq 1 ] && [ "$1" != 'assemble' ] && [ "$1" != 'generate-entry' ] && [ "$1" != 'list' ] && [ "$1" != 'ls' ]; then
+	if [ "$1" != 'stop' ]; then
+		set -- "$@" '--name'
+	fi
+	set -- "$@" 'dev'
+fi
+echo "running $boxcmd $*"
+$boxcmd "$@"
